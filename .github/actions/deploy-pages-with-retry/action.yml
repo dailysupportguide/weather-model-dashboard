@@ -1,0 +1,30 @@
+name: Deploy GitHub Pages with retry
+description: Retry deployment of the Pages artifact uploaded by this job
+outputs:
+  page_url:
+    description: URL of the successful deployment
+    value: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url || steps.third.outputs.page_url }}
+runs:
+  using: composite
+  steps:
+    - name: Deploy Pages (attempt 1)
+      id: first
+      uses: actions/deploy-pages@v4
+      continue-on-error: true
+    - name: Wait before second attempt
+      if: steps.first.outcome == 'failure'
+      shell: bash
+      run: sleep 30
+    - name: Deploy Pages (attempt 2)
+      id: second
+      if: steps.first.outcome == 'failure'
+      uses: actions/deploy-pages@v4
+      continue-on-error: true
+    - name: Wait before third attempt
+      if: steps.second.outcome == 'failure'
+      shell: bash
+      run: sleep 60
+    - name: Deploy Pages (attempt 3)
+      id: third
+      if: steps.second.outcome == 'failure'
+      uses: actions/deploy-pages@v4

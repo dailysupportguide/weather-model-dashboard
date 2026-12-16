@@ -54,4 +54,4 @@ jobs:
         with:
           path: docs
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: ./.github/actions/deploy-pages-with-retry
