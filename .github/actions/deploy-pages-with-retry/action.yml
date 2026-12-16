@@ -1,5 +1,9 @@
 name: Deploy GitHub Pages with retry
 description: Retry deployment of the Pages artifact uploaded by this job
+inputs:
+  artifact-name:
+    description: Name of the artifact uploaded by the current run attempt
+    required: true
 outputs:
   page_url:
     description: URL of the successful deployment
@@ -10,6 +14,8 @@ runs:
     - name: Deploy Pages (attempt 1)
       id: first
       uses: actions/deploy-pages@v4
+      with:
+        artifact_name: ${{ inputs.artifact-name }}
       continue-on-error: true
     - name: Wait before second attempt
       if: steps.first.outcome == 'failure'
@@ -19,6 +25,8 @@ runs:
       id: second
       if: steps.first.outcome == 'failure'
       uses: actions/deploy-pages@v4
+      with:
+        artifact_name: ${{ inputs.artifact-name }}
       continue-on-error: true
     - name: Wait before third attempt
       if: steps.second.outcome == 'failure'
@@ -28,3 +36,5 @@ runs:
       id: third
       if: steps.second.outcome == 'failure'
       uses: actions/deploy-pages@v4
+      with:
+        artifact_name: ${{ inputs.artifact-name }}
